@@ -95,3 +95,33 @@ test('takeAfter streams a named-zone COUNT through a gap, collisions and exclusi
   assert.equal(recurrence.takeAfter(boundary, 1, true)[0].epochNanoseconds, boundary.epochNanoseconds);
   assert.deepEqual(recurrence.takeAfter(instant('2026-03-10T06:30:00Z'), 1), []);
 });
+
+test('calendar years own numbered weeks across JSON, iteration and directional queries', () => {
+  const recurrence = Recurrence.parse({
+    rruleString: 'DTSTART:20240102T090000Z\nRRULE:FREQ=YEARLY;INTERVAL=2;BYWEEKNO=1;BYDAY=TU;COUNT=3',
+  });
+  const point = instant('2024-12-31T09:00:00Z');
+  const expected = ['2024-01-02', '2024-12-31', '2028-01-04'];
+  const days = values => values.map(date => date.toPlainDate().toString());
+  for (const rule of [recurrence, Recurrence.fromJSON(recurrence.toJSON())]) {
+    assert.equal(rule.occursAt(point), true);
+    assert.equal(rule.occursAt(instant('2025-12-30T09:00:00Z')), false);
+    assert.deepEqual(days(rule.take(3)), expected);
+    assert.deepEqual(days(rule.between(point, point, true)), [expected[1]]);
+    assert.deepEqual(days([rule.before(point), rule.after(point)]), [expected[0], expected[2]]);
+    assert.deepEqual(days(rule.all()), expected);
+  }
+});
+
+test('Gregorian leap-day adjustment is visible to membership and inclusive queries without COUNT', () => {
+  const recurrence = Recurrence.rule({ start: instant('2024-02-29T09:00:00Z'), freq: 'YEARLY',
+    rscale: 'GREGORIAN', skip: 'BACKWARD', byMonth: 2, byMonthDay: 29, until: instant('2028-02-29T09:00:00Z') });
+  const leap = instant('2026-02-28T09:00:00Z');
+  for (const rule of [recurrence, Recurrence.fromJSON(recurrence.toJSON())]) {
+    assert.equal(rule.after(leap, true).epochNanoseconds, leap.epochNanoseconds);
+    assert.equal(rule.before(leap, true).epochNanoseconds, leap.epochNanoseconds);
+    assert.equal(rule.occursAt(leap), true);
+    assert.deepEqual(rule.between(leap, leap, true).map(v => v.epochNanoseconds), [leap.epochNanoseconds]);
+    assert.deepEqual(rule.all().map(v => v.day), [29, 28, 28, 28, 29]);
+  }
+});

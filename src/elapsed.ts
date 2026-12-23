@@ -16,8 +16,9 @@ export function elapsedEntry(input: RecurrenceElapsedInput, inheritedTzid?: stri
     for (const key of Object.keys(input)) {
       if (!['start', 'every', 'tzid', 'count', 'until'].includes(key)) throw new RangeError(`Unsupported elapsed option: ${key}`);
     }
-    const start = coerceBoundary(input.start);
-    const until = input.until == null ? undefined : coerceBoundary(input.until);
+    // Unlike a transient query bound, these anchors are retained for serialization.
+    const start = Temporal.Instant.from(coerceBoundary(input.start));
+    const until = input.until == null ? undefined : Temporal.Instant.from(coerceBoundary(input.until));
     const source = new ElapsedSource({
       start, every: input.every, tzid: input.tzid ?? inheritedTzid ?? 'UTC',
       count: input.count ?? undefined, until,

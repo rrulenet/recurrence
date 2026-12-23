@@ -245,8 +245,8 @@ export class Recurrence {
    */
   between(after: TemporalDateLike, before: TemporalDateLike, inc = false, iterator?: (value: Temporal.ZonedDateTime, index: number) => boolean): Temporal.ZonedDateTime[] {
     const engine = new SetEngine(this.expression);
-    const lower = coerceBoundary(after, this.state?.tzid);
-    const upper = coerceBoundary(before, this.state?.tzid);
+    const lower = coerceBoundary(after);
+    const upper = coerceBoundary(before);
     return iterator
       ? applyIterator(engine.iterateWindow({ after: lower, before: upper, inc }), iterator)
       : engine.between(lower, upper, inc);
@@ -257,7 +257,7 @@ export class Recurrence {
    * provided boundary.
    */
   after(date: TemporalDateLike, inc = false): Temporal.ZonedDateTime | null {
-    return new SetEngine(this.expression).after(coerceBoundary(date, this.state?.tzid), inc);
+    return new SetEngine(this.expression).after(coerceBoundary(date), inc);
   }
 
   /**
@@ -265,7 +265,7 @@ export class Recurrence {
    * provided boundary.
    */
   before(date: TemporalDateLike, inc = false): Temporal.ZonedDateTime | null {
-    return new SetEngine(this.expression).before(coerceBoundary(date, this.state?.tzid), inc);
+    return new SetEngine(this.expression).before(coerceBoundary(date), inc);
   }
 
   /**
@@ -293,7 +293,7 @@ export class Recurrence {
 
     const out: Temporal.ZonedDateTime[] = [];
     const engine = new SetEngine(this.expression);
-    const after = coerceBoundary(date, this.state?.tzid);
+    const after = coerceBoundary(date);
     for (const value of engine.iterateWindow({ after, inc })) {
       out.push(value);
       if (out.length === count) break;
@@ -329,8 +329,8 @@ export class Recurrence {
    * Report whether at least one occurrence exists within the given range.
    */
   hasAnyBetween(after: TemporalDateLike, before: TemporalDateLike, inc = false): boolean {
-    const lower = coerceBoundary(after, this.state?.tzid);
-    const upper = coerceBoundary(before, this.state?.tzid);
+    const lower = coerceBoundary(after);
+    const upper = coerceBoundary(before);
     for (const _ of new SetEngine(this.expression).iterateWindow({ after: lower, before: upper, inc })) return true;
     return false;
   }
@@ -339,7 +339,7 @@ export class Recurrence {
    * Report whether an occurrence exists exactly at the provided boundary.
    */
   occursAt(date: TemporalDateLike): boolean {
-    const boundary = coerceBoundary(date, this.state?.tzid);
+    const boundary = coerceBoundary(date);
     const value = new SetEngine(this.expression).after(boundary, true);
     return value ? Temporal.Instant.compare(value.toInstant(), boundary) === 0 : false;
   }

@@ -267,6 +267,12 @@ console.log(values.map((value) => value.toString()));
 
 #### `recurrence.after(date, inc = false)`
 
+The boundary identifies an exact instant. A `Temporal.ZonedDateTime` in
+another timezone keeps its instant, including the selected passage through
+a repeated local hour. The result uses the occurrence's timezone. Both
+`Temporal.Instant` and `Temporal.ZonedDateTime` preserve nanoseconds.
+A JavaScript `Date` has millisecond precision.
+
 ```js
 const next = recurrence.after(Temporal.Instant.from('2025-01-15T12:00:00Z'));
 // First occurrence strictly after the boundary by default

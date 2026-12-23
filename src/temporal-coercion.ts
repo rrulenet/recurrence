@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { TEMPORAL_ERROR_CODES, recurrenceError } from './errors.ts';
-import type { RecurrenceDateLike, TemporalDateLike, TemporalInstantLike, TemporalZonedDateTimeLike } from './types.ts';
+import type { RecurrenceDateLike, TemporalDateLike } from './types.ts';
 
 export type TimezoneResolution = {
   explicitTzid?: string | null;
@@ -33,38 +33,25 @@ export function validateOptionsObject(
   recurrenceError(TEMPORAL_ERROR_CODES.INVALID_OPTIONS, `${label} expects a plain options object`);
 }
 
-export function isTemporalInstantLike(value: unknown): value is TemporalInstantLike {
+// Adapters from other Temporal implementations only guarantee milliseconds
+// on toInstant(). Validate and use the same string for finer precision.
+function parseTemporalLike(value: unknown): Temporal.Instant | Temporal.ZonedDateTime {
+  if (value instanceof Temporal.Instant || value instanceof Temporal.ZonedDateTime) return value;
   if (!isObject(value) || typeof value.epochMilliseconds !== 'number' || typeof value.toString !== 'function') {
-    return false;
+    recurrenceError(TEMPORAL_ERROR_CODES.UNSUPPORTED_INPUT, 'Unsupported Temporal input kind');
   }
-
   try {
-    const instant = Temporal.Instant.from(value.toString());
-    return instant.epochMilliseconds === value.epochMilliseconds
-      && typeof (value as Record<string, unknown>).toZonedDateTimeISO === 'function'
-      && !('timeZoneId' in value);
+    if (typeof value.timeZoneId === 'string' && typeof value.toInstant === 'function') {
+      const zoned = Temporal.ZonedDateTime.from(value.toString());
+      if (zoned.epochMilliseconds === value.epochMilliseconds && zoned.timeZoneId === value.timeZoneId) return zoned;
+    } else if (!('timeZoneId' in value) && typeof value.toZonedDateTimeISO === 'function') {
+      const instant = Temporal.Instant.from(value.toString());
+      if (instant.epochMilliseconds === value.epochMilliseconds) return instant;
+    }
   } catch {
-    return false;
+    // Report malformed adapter strings through the same public error.
   }
-}
-
-export function isTemporalZonedDateTimeLike(value: unknown): value is TemporalZonedDateTimeLike {
-  if (
-    !isObject(value)
-    || typeof value.epochMilliseconds !== 'number'
-    || typeof value.timeZoneId !== 'string'
-    || typeof value.toInstant !== 'function'
-    || typeof value.toString !== 'function'
-  ) {
-    return false;
-  }
-
-  try {
-    const zdt = Temporal.ZonedDateTime.from(value.toString());
-    return zdt.epochMilliseconds === value.epochMilliseconds && zdt.timeZoneId === value.timeZoneId;
-  } catch {
-    return false;
-  }
+  recurrenceError(TEMPORAL_ERROR_CODES.UNSUPPORTED_INPUT, 'Unsupported Temporal input kind');
 }
 
 export function validateTzid(tzid: string) {
@@ -110,63 +97,35 @@ export function collectTemporalDateLikeTimezone(
   value: RecurrenceDateLike | null | undefined,
   resolution: TimezoneResolution,
 ): void {
-  if (value === undefined || value === null || typeof value === 'string' || value instanceof Date || isTemporalInstantLike(value)) return;
-  if (isTemporalZonedDateTimeLike(value)) {
-    resolveTzid(value.timeZoneId, resolution);
-    return;
-  }
-  recurrenceError(TEMPORAL_ERROR_CODES.UNSUPPORTED_INPUT, 'Unsupported Temporal input kind');
+  if (value == null || typeof value === 'string' || value instanceof Date) return;
+  const parsed = parseTemporalLike(value);
+  if (parsed instanceof Temporal.ZonedDateTime) resolveTzid(parsed.timeZoneId, resolution);
+}
+
+function dateInstant(value: Date): Temporal.Instant {
+  const ms = value.getTime();
+  if (Number.isNaN(ms)) recurrenceError(TEMPORAL_ERROR_CODES.INVALID_DATE, 'Invalid date');
+  return Temporal.Instant.fromEpochMilliseconds(ms);
 }
 
 export function coerceTemporalDateLikeForTzid(
   value: TemporalDateLike | null | undefined,
   tzid?: string | null,
 ): CoercedTemporalDateLike | null | undefined {
-  if (value === undefined) return undefined;
-  if (value === null) return null;
-
-  if (value instanceof Date) {
-    if (Number.isNaN(value.getTime())) recurrenceError(TEMPORAL_ERROR_CODES.INVALID_DATE, 'Invalid date');
-    const date = new Date(value.getTime());
-    const resolvedTzid = tzid ?? 'UTC';
-    return {
-      date,
-      zonedDateTime: Temporal.Instant.fromEpochMilliseconds(date.getTime()).toZonedDateTimeISO(resolvedTzid),
-    };
-  }
-
-  if (isTemporalZonedDateTimeLike(value)) {
-    const resolvedTzid = tzid ?? value.timeZoneId;
-    // The public structural type only promises epochMilliseconds from
-    // toInstant(). Its validated zoned string also retains finer precision.
-    const zonedDateTime = Temporal.ZonedDateTime.from(value.toString())
-      .toInstant()
-      .toZonedDateTimeISO(resolvedTzid);
-    return {
-      date: new Date(zonedDateTime.epochMilliseconds),
-      zonedDateTime,
-    };
-  }
-
-  if (isTemporalInstantLike(value)) {
-    if (Number.isNaN(value.epochMilliseconds)) {
-      recurrenceError(TEMPORAL_ERROR_CODES.UNSUPPORTED_INPUT, 'Unsupported Temporal input kind');
-    }
-    const date = new Date(value.epochMilliseconds);
-    const resolvedTzid = tzid ?? 'UTC';
-    return {
-      date,
-      zonedDateTime: Temporal.Instant.from(value.toString()).toZonedDateTimeISO(resolvedTzid),
-    };
-  }
-
-  recurrenceError(TEMPORAL_ERROR_CODES.UNSUPPORTED_INPUT, 'Unsupported Temporal input kind');
+  if (value == null) return value;
+  const parsed = value instanceof Date ? dateInstant(value) : parseTemporalLike(value);
+  const zonedDateTime = parsed instanceof Temporal.Instant
+    ? parsed.toZonedDateTimeISO(tzid ?? 'UTC')
+    : Temporal.Instant.from(parsed).toZonedDateTimeISO(tzid ?? parsed.timeZoneId);
+  return { date: new Date(zonedDateTime.epochMilliseconds), zonedDateTime };
 }
 
-export function coerceBoundary(value: TemporalDateLike, tzid?: string | null): Temporal.Instant {
-  const coerced = coerceTemporalDateLikeForTzid(value, tzid);
-  if (!coerced) recurrenceError(TEMPORAL_ERROR_CODES.INVALID_DATE, 'Invalid date');
-  return coerced.zonedDateTime.toInstant();
+export function coerceBoundary(value: TemporalDateLike): Temporal.Instant {
+  // A query compares instants. No calendar or presentation zone is needed.
+  if (value instanceof Date) return dateInstant(value);
+  if (value == null) recurrenceError(TEMPORAL_ERROR_CODES.INVALID_DATE, 'Invalid date');
+  const parsed = parseTemporalLike(value);
+  return parsed instanceof Temporal.Instant ? parsed : Temporal.Instant.from(parsed);
 }
 
 export function coerceCalendarDateLikeForTzid(

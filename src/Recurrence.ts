@@ -1,7 +1,6 @@
 import { SetEngine, type SetExpression } from '@rrulenet/core/engine';
 import { formatRfcDate } from '@rrulenet/core/rule';
 import { describeSetExpression, isSetExpressionFullyConvertible, type ToTextOptions } from '@rrulenet/core/text';
-import { Temporal } from 'temporal-polyfill';
 
 import { elapsedRfc } from './elapsed.ts';
 import { TEMPORAL_ERROR_CODES, recurrenceError } from './errors.ts';

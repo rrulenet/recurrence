@@ -2,9 +2,8 @@
 
 [Package overview](../README.md) · [Release history](https://github.com/rrulenet/recurrence/releases)
 
-Examples that import `Temporal` use `temporal-polyfill`. If your application
-imports that package directly, add it as a direct dependency. Native Temporal
-values can also be used when the runtime provides them.
+The examples use the runtime’s native `Temporal` global. Use Node.js 26
+or later or another runtime with Temporal enabled.
 
 ## Table of contents
 
@@ -75,7 +74,6 @@ Type exports:
 Parse an RFC 5545 recurrence string into a `Recurrence`.
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 
 const recurrence = Recurrence.parse({
@@ -104,7 +102,6 @@ The top-level `parse(options)` export is a convenience alias for `Recurrence.par
 Create a simple rule and get back a `Recurrence`.
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { rule } from '@rrulenet/recurrence';
 
 const recurrence = rule({
@@ -188,7 +185,6 @@ separately from an empty result; it is not a validation failure reported by
 Create a `Recurrence` from explicit dates only.
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 
 const recurrence = Recurrence.dates([
@@ -387,7 +383,6 @@ const occurs = recurrence.occursAt(Temporal.Instant.from('2025-01-03T09:00:00Z')
 The constructor accepts the canonical composed shape:
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 
 const recurrence = new Recurrence({
@@ -788,7 +783,6 @@ Accepted date inputs:
 ### Weekdays at 9:00, weekends at 10:00
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 
 const recurrence = new Recurrence({
@@ -815,7 +809,6 @@ const recurrence = new Recurrence({
 ### Parse an RFC string, then add explicit exceptions
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 
 const recurrence = Recurrence.parse({
@@ -829,7 +822,6 @@ const recurrence = Recurrence.parse({
 ### Build a holiday calendar from explicit dates
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 
 const holidays = Recurrence.dates([
@@ -841,7 +833,6 @@ const holidays = Recurrence.dates([
 ### Intersect two broader schedules
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 
 const everyDay = Recurrence.rule({
@@ -863,7 +854,6 @@ const weekdayOccurrences = Recurrence.intersection(everyDay, weekdays);
 ### Snapshot a recurrence for inspection or transport
 
 ```js
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 
 const recurrence = new Recurrence({

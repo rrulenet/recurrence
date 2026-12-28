@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '../dist/index.mjs';
 
 test('modern facade: duplicate clock members preserve distinct positions through native JSON and RFC', () => {

@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence, TemporalApiError, TEMPORAL_ERROR_CODES } from '../dist/index.mjs';
 
 // Deliberately implement only the published structural ZonedDateTime contract.

@@ -1,7 +1,6 @@
 import { DateSource } from '@rrulenet/core';
 import type { SetExpression } from '@rrulenet/core/engine';
 import type { Options } from '@rrulenet/core/options';
-import { Temporal } from 'temporal-polyfill';
 
 import { TEMPORAL_ERROR_CODES, recurrenceError } from './errors.ts';
 import {

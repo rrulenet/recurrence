@@ -1,3 +1,5 @@
+/// <reference lib="esnext.temporal" preserve="true" />
+
 /**
  * Temporal-first recurrence API for rules, composed schedules, and RFC 5545
  * parsing.

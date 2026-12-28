@@ -1,4 +1,5 @@
-import { Temporal } from 'temporal-polyfill';
+/// <reference lib="esnext.temporal" preserve="true" />
+
 import { formatRfcDate } from '@rrulenet/core/rule';
 import { TEMPORAL_ERROR_CODES, recurrenceError } from './errors.ts';
 

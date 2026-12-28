@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '../dist/index.mjs';
 
 test('generated native JSON and set algebra agree with independent finite sets', () => {

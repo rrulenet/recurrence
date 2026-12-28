@@ -5,7 +5,6 @@ import {
   type RuleSpec,
   type SourceQuery,
 } from '@rrulenet/core/rule';
-import { Temporal } from 'temporal-polyfill';
 import { RuleSource, type CandidateBudget, type QueryWindow } from '@rrulenet/core/engine';
 import {
   isFullyConvertibleToText as isRuleFullyConvertibleToText,

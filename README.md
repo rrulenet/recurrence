@@ -47,9 +47,12 @@ Use it to embed recurrence logic in an application. For the classic
 npm install @rrulenet/recurrence
 ```
 
-Requires Node.js 20 or later when used with Node. The library uses native
-Temporal where available and the included polyfill otherwise. Inputs can use
-native Temporal, `temporal-polyfill`, or `@js-temporal/polyfill` values.
+Use Node.js 26 or later, or a browser or server runtime with native
+`globalThis.Temporal`. The library no longer loads a fallback. TypeScript
+consumers need TypeScript 6.0 or later and can keep an ES2022 target.
+
+The API accepts `Date`, native Temporal inputs and compatible date-like
+adapters. Occurrences are native `Temporal.ZonedDateTime` values.
 
 ## Getting started
 

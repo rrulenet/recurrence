@@ -1,5 +1,3 @@
-import { Temporal } from 'temporal-polyfill';
-
 import { TEMPORAL_ERROR_CODES, recurrenceError } from './errors.ts';
 import type { RecurrenceDateLike, TemporalDateLike } from './types.ts';
 

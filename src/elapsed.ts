@@ -1,5 +1,4 @@
 import { ElapsedSource } from '@rrulenet/core/engine';
-import { Temporal } from 'temporal-polyfill';
 import { TEMPORAL_ERROR_CODES, recurrenceError } from './errors.ts';
 import { coerceBoundary, isPlainObject } from './temporal-coercion.ts';
 import type { RecurrenceElapsedInput } from './types.ts';

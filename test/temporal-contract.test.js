@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence, elapsed, TEMPORAL_ERROR_CODES } from '../dist/index.mjs';
 
 const instant = value => Temporal.Instant.from(value);
@@ -120,4 +119,16 @@ test('calendar JSON preserves an exact native start and UNTIL finer than millise
   assert.deepEqual(utc(Recurrence.fromJSON(JSON.parse(JSON.stringify(rule.toJSON())))),
     ['2026-03-28T00:00:00.123456789Z', '2026-03-28T00:00:01.123456789Z']);
   assert.throws(() => rule.toString(), error => error.code === TEMPORAL_ERROR_CODES.UNSERIALIZABLE_EXPRESSION);
+});
+
+test('native date sets retain nanosecond order and both offsets after a JSON round trip', () => {
+  const before = instant('2026-10-25T00:59:59.999999999Z');
+  const after = before.add({ nanoseconds: 1 });
+  const dates = Recurrence.dates([after, before, after], { tzid: 'Europe/Paris' });
+  const restored = Recurrence.fromJSON(JSON.parse(JSON.stringify(dates.toJSON())));
+  const occurrences = restored.between(before, after, true);
+  assert.ok(occurrences.every(value => value instanceof globalThis.Temporal.ZonedDateTime));
+  assert.deepEqual(occurrences.map(value => value.offset), ['+02:00', '+01:00']);
+  assert.deepEqual(occurrences.map(value => value.epochNanoseconds), [before.epochNanoseconds, after.epochNanoseconds]);
+  assert.equal(restored.after(before, false).epochNanoseconds, after.epochNanoseconds);
 });

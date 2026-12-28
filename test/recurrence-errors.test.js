@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Temporal } from 'temporal-polyfill';
 
 import { Recurrence, TEMPORAL_ERROR_CODES, TemporalApiError } from '../dist/index.mjs';
 

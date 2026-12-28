@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Temporal } from 'temporal-polyfill';
 
 import { Recurrence, TEMPORAL_ERROR_CODES, TemporalApiError, rule } from '../dist/index.mjs';
 import { formatCompactLocal, formatCompactUtc, renderDateList, renderDtstart } from '../dist/serialize.mjs';

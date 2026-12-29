@@ -124,3 +124,15 @@ test('Gregorian leap-day adjustment is visible to membership and inclusive queri
     assert.deepEqual(rule.all().map(v => v.day), [29, 28, 28, 28, 29]);
   }
 });
+
+test('Chinese month days and weekdays survive JSON with the inherited seconds', () => {
+  const rule = Recurrence.parse({
+    rruleString: 'DTSTART:20250101T091523Z\nRRULE:FREQ=MONTHLY;RSCALE=CHINESE;BYMONTHDAY=1,2,3;BYDAY=TU;BYMINUTE=15;COUNT=4',
+  });
+  for (const value of [rule, Recurrence.fromJSON(rule.toJSON())]) {
+    assert.deepEqual(value.all().map(date => date.toInstant().toString()), [
+      '2025-04-29T09:15:23Z', '2025-05-27T09:15:23Z', '2025-09-23T09:15:23Z', '2025-10-21T09:15:23Z',
+    ]);
+    assert.equal(value.occursAt(instant('2025-04-01T09:15:23Z')), false);
+  }
+});

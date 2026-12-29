@@ -2,7 +2,7 @@
 
 [Package overview](../README.md) · [Release history](https://github.com/rrulenet/recurrence/releases)
 
-The examples use the runtime’s native `Temporal` global. Use Node.js 26
+The examples use the runtime’s native `Temporal` global. Use Node.js 26.5.0
 or later or another runtime with Temporal enabled.
 
 ## Table of contents

@@ -47,7 +47,7 @@ Use it to embed recurrence logic in an application. For the classic
 npm install @rrulenet/recurrence
 ```
 
-Use Node.js 26 or later, or a browser or server runtime with native
+Use Node.js 26.5.0 or later, or a browser or server runtime with native
 `globalThis.Temporal`. The library no longer loads a fallback. TypeScript
 consumers need TypeScript 6.0 or later and can keep an ES2022 target.
 

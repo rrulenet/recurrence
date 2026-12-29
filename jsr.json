@@ -1,12 +1,13 @@
 {
   "$schema": "https://jsr.io/schema/config-file.v1.json",
   "name": "@rrulenet/recurrence",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "exports": {
     ".": "./src/index.ts"
   },
   "exclude": [
     ".github/",
+    ".nvmrc",
     "dist/",
     "deno.json",
     "package-lock.json",

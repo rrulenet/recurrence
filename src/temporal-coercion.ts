@@ -52,21 +52,22 @@ function parseTemporalLike(value: unknown): Temporal.Instant | Temporal.ZonedDat
   recurrenceError(TEMPORAL_ERROR_CODES.UNSUPPORTED_INPUT, 'Unsupported Temporal input kind');
 }
 
-export function validateTzid(tzid: string) {
+function validatedTzid(tzid: string): string {
   try {
-    Temporal.Instant.fromEpochMilliseconds(0).toZonedDateTimeISO(tzid);
+    const zoned = Temporal.Instant.fromEpochMilliseconds(0).toZonedDateTimeISO(tzid);
+    // Compare offsets in Temporal's ±HH:MM form without rewriting named zones.
+    return tzid.startsWith('+') || tzid.startsWith('-') ? zoned.timeZoneId : tzid;
   } catch {
     recurrenceError(TEMPORAL_ERROR_CODES.INVALID_TZID, 'Invalid tzid');
   }
 }
 
 export function createTimezoneResolution(tzid?: string | null): TimezoneResolution {
-  if (tzid !== undefined && tzid !== null) validateTzid(tzid);
-  return { explicitTzid: tzid };
+  return { explicitTzid: tzid == null ? tzid : validatedTzid(tzid) };
 }
 
 export function resolveTzid(nextTzid: string, resolution: TimezoneResolution): string {
-  validateTzid(nextTzid);
+  nextTzid = validatedTzid(nextTzid);
 
   if (resolution.explicitTzid && resolution.explicitTzid !== nextTzid) {
     recurrenceError(TEMPORAL_ERROR_CODES.TZID_CONTRADICTION, 'ZonedDateTime versus tzid contradiction');
@@ -84,11 +85,7 @@ export function resolveTzid(nextTzid: string, resolution: TimezoneResolution): s
 }
 
 export function finalizeTzid(resolution: TimezoneResolution): string | null | undefined {
-  if (resolution.explicitTzid !== undefined && resolution.explicitTzid !== null) {
-    validateTzid(resolution.explicitTzid);
-    return resolution.explicitTzid;
-  }
-  return resolution.inferredTzid;
+  return resolution.explicitTzid ?? resolution.inferredTzid;
 }
 
 export function collectTemporalDateLikeTimezone(

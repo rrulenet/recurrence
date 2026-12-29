@@ -18,13 +18,17 @@ export function formatCompactUtc(zdt: Temporal.ZonedDateTime): string {
   return instant.replace(/[-:]/g, '').slice(0, 15) + 'Z';
 }
 
+function tzidParameter(tzid: string): string {
+  return tzid.includes(':') ? `"${tzid}"` : tzid;
+}
+
 export function renderDtstart(zdt: Temporal.ZonedDateTime): string {
   assertWholeSecond(zdt);
   if (Temporal.PlainDateTime.from(zdt.toPlainDateTime().toString()).toZonedDateTime(zdt.timeZoneId).epochNanoseconds !== zdt.epochNanoseconds) {
     recurrenceError(TEMPORAL_ERROR_CODES.UNSERIALIZABLE_EXPRESSION, 'Local DTSTART cannot preserve an explicit second overlap passage');
   }
   if (zdt.timeZoneId === 'UTC') return `DTSTART:${formatCompactUtc(zdt)}`;
-  return `DTSTART;TZID=${zdt.timeZoneId}:${formatCompactLocal(zdt)}`;
+  return `DTSTART;TZID=${tzidParameter(zdt.timeZoneId)}:${formatCompactLocal(zdt)}`;
 }
 
 export function renderDateList(label: 'RDATE' | 'EXDATE', dates: (Temporal.ZonedDateTime | string)[], tzid?: string | null): string {
@@ -52,5 +56,5 @@ function renderTimedDateList(label: 'RDATE' | 'EXDATE', dates: Temporal.ZonedDat
   ));
   return resolvedTzid === 'UTC'
     ? `${label}:${values.join(',')}`
-    : `${label};TZID=${resolvedTzid}:${values.join(',')}`;
+    : `${label};TZID=${tzidParameter(resolvedTzid)}:${values.join(',')}`;
 }
